@@ -35,7 +35,8 @@ fun HomeScreen(
     dailyWaterGoal: Int = 2000,
     onRecordClick: (Long) -> Unit = {},
     onAddRecord: () -> Unit = {},
-    onAddWaterGlass: () -> Unit = {}
+    onAddWaterGlass: () -> Unit = {},
+    onOpenBle: () -> Unit = {}
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
@@ -137,6 +138,23 @@ fun HomeScreen(
 
             item {
                 WeatherCard(state = weatherState)
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = onOpenBle,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Bluetooth,
+                        contentDescription = null
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Text("Bluetooth LE — підключити пристрій")
+                }
             }
 
             item {

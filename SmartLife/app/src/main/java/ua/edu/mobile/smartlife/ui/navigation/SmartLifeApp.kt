@@ -36,6 +36,8 @@ import ua.edu.mobile.smartlife.ui.profile.SettingsViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.LaunchedEffect
 import ua.edu.mobile.smartlife.ui.home.HomeViewModel
+import ua.edu.mobile.smartlife.ui.ble.BleScreen
+import ua.edu.mobile.smartlife.data.model.RecordType
 
 @Composable
 fun SmartLifeApp() {
@@ -198,6 +200,9 @@ fun SmartLifeApp() {
                     },
                     onAddWaterGlass = {
                         recordsViewModel.addWaterGlass()
+                    } ,
+                    onOpenBle = {
+                        navController.navigate(BleRoute)
                     }
                 )
             }
@@ -279,6 +284,17 @@ fun SmartLifeApp() {
             composable<StatisticsRoute> {
                 StatisticsScreen(
                     records = records
+                )
+            }
+            composable<BleRoute> {
+                BleScreen(
+                    onSavePulse = { heartRate ->
+                        recordsViewModel.addRecord(
+                            type = RecordType.PULSE,
+                            value = heartRate.toDouble(),
+                            note = "Виміряно через Bluetooth LE"
+                        )
+                    }
                 )
             }
         }
