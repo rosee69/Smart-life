@@ -38,11 +38,13 @@ import androidx.compose.runtime.LaunchedEffect
 import ua.edu.mobile.smartlife.ui.home.HomeViewModel
 import ua.edu.mobile.smartlife.ui.ble.BleScreen
 import ua.edu.mobile.smartlife.data.model.RecordType
+import ua.edu.mobile.smartlife.ui.navigation.SensorsRoute
 import ua.edu.mobile.smartlife.ui.location.LocationScreen
 import ua.edu.mobile.smartlife.ui.location.MapScreen
 import ua.edu.mobile.smartlife.ui.devices.DevicesScreen
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Map
+import ua.edu.mobile.smartlife.ui.sensors.SensorsScreen
 
 @Composable
 fun SmartLifeApp() {
@@ -294,6 +296,8 @@ fun SmartLifeApp() {
                     onUserNameChange = { settingsViewModel.updateUserName(it) },
                     onThemeChange = { settingsViewModel.updateTheme(it) },
                     onWaterGoalChange = { settingsViewModel.updateDailyWaterGoal(it) },
+                    onPhotoSelected = { settingsViewModel.updateProfilePhoto(it) },
+                    onPhotoDeleted = { settingsViewModel.deleteProfilePhoto() },
                     onLogout = {
                         navController.navigate(LoginRoute) {
                             popUpTo(navController.graph.id) {
@@ -318,7 +322,8 @@ fun SmartLifeApp() {
                     },
                     onOpenLocation = {
                         navController.navigate(LocationRoute)
-                    }
+                    },
+                    onOpenSensors = { navController.navigate(SensorsRoute) }
                 )
             }
 
@@ -340,6 +345,14 @@ fun SmartLifeApp() {
 
             composable<MapRoute> {
                 MapScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable<SensorsRoute> {
+                SensorsScreen(
                     onBack = {
                         navController.popBackStack()
                     }

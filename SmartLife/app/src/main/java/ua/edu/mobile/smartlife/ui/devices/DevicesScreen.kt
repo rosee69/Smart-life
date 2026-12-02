@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -22,7 +23,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun DevicesScreen(
     onOpenBle: () -> Unit,
-    onOpenLocation: () -> Unit
+    onOpenLocation: () -> Unit,
+    onOpenSensors: () -> Unit
 ) {
     Column(
         modifier = Modifier.padding(16.dp),
@@ -33,6 +35,7 @@ fun DevicesScreen(
             style = MaterialTheme.typography.headlineMedium
         )
 
+        // Bluetooth LE
         Card(
             onClick = onOpenBle,
             modifier = Modifier.fillMaxWidth(),
@@ -58,6 +61,7 @@ fun DevicesScreen(
             }
         }
 
+        // Геолокація
         Card(
             onClick = onOpenLocation,
             modifier = Modifier.fillMaxWidth(),
@@ -78,6 +82,32 @@ fun DevicesScreen(
                 )
                 Text(
                     text = "Визначення координат та відстеження місцезнаходження",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
+        // Сенсори
+        Card(
+            onClick = onOpenSensors,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Icon(
+                    imageVector = Icons.Default.Sensors,
+                    contentDescription = null
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Сенсори",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = "Акселерометр, гіроскоп, освітленість, наближення та крокомір",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
