@@ -17,6 +17,7 @@ import ua.edu.mobile.smartlife.data.export.CsvExporter
 import ua.edu.mobile.smartlife.data.model.HealthRecord
 import ua.edu.mobile.smartlife.data.model.RecordType
 import ua.edu.mobile.smartlife.data.repository.RecordRepository
+import ua.edu.mobile.smartlife.data.location.LocationSource
 import javax.inject.Inject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -24,7 +25,8 @@ import java.util.Locale
 @HiltViewModel
 class RecordsViewModel @Inject constructor(
     private val repository: RecordRepository,
-    private val csvExporter: CsvExporter
+    private val csvExporter: CsvExporter,
+    private val locationSource: LocationSource
 ) : ViewModel() {
 
     private val _selectedType = MutableStateFlow<RecordType?>(null)
@@ -35,6 +37,7 @@ class RecordsViewModel @Inject constructor(
 
     private val _exportedFileUri = MutableStateFlow<Uri?>(null)
     val exportedFileUri: StateFlow<Uri?> = _exportedFileUri.asStateFlow()
+
 
     val allRecords = repository.observeRecords()
 
@@ -56,6 +59,8 @@ class RecordsViewModel @Inject constructor(
         viewModelScope.launch {
             val currentRecords = repository.observeRecords().first()
             val newId = (currentRecords.maxOfOrNull { it.id } ?: 0L) + 1L
+            val location = locationSource.getCurrentLocation()
+
 
             repository.addRecord(
                 HealthRecord(
@@ -63,10 +68,14 @@ class RecordsViewModel @Inject constructor(
                     type = type,
                     value = value,
                     note = note,
+                    latitude = location?.latitude,
+                    longitude = location?.longitude,
                     dateTime = SimpleDateFormat(
                         "dd.MM.yyyy HH:mm",
                         Locale.getDefault()
-                    ).format(Date())
+
+                    )
+                        .format(Date())
                 )
             )
         }

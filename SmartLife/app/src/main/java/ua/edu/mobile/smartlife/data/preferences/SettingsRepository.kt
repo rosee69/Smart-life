@@ -25,6 +25,8 @@ class SettingsRepository @Inject constructor(
         val THEME = stringPreferencesKey("theme")
         val DAILY_WATER_GOAL = intPreferencesKey("daily_water_goal")
         val WEATHER_CACHE = stringPreferencesKey("weather_cache")
+
+        val PHOTO_PATH = stringPreferencesKey("photo_path")
     }
 
     val userSettings: Flow<UserSettings> =
@@ -32,7 +34,8 @@ class SettingsRepository @Inject constructor(
             UserSettings(
                 userName = preferences[PreferencesKeys.USER_NAME] ?: "",
                 theme = preferences[PreferencesKeys.THEME] ?: "SYSTEM",
-                dailyWaterGoal = preferences[PreferencesKeys.DAILY_WATER_GOAL] ?: 2000
+                dailyWaterGoal = preferences[PreferencesKeys.DAILY_WATER_GOAL] ?: 2000,
+                photoPath = preferences[PreferencesKeys.PHOTO_PATH]
             )
         }
 
@@ -51,6 +54,18 @@ class SettingsRepository @Inject constructor(
     suspend fun updateDailyWaterGoal(goal: Int) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.DAILY_WATER_GOAL] = goal
+        }
+    }
+
+    suspend fun updatePhotoPath(path: String) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PHOTO_PATH] = path
+        }
+    }
+
+    suspend fun clearPhotoPath() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.PHOTO_PATH)
         }
     }
 
