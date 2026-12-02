@@ -5,5 +5,7 @@ data class HealthRecord(
     val type: RecordType,
     val value: Double,
     val note: String,
-    val dateTime: String = ""
+    val dateTime: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

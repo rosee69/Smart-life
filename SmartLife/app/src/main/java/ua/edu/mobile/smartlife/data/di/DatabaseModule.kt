@@ -10,7 +10,15 @@ import dagger.hilt.components.SingletonComponent
 import ua.edu.mobile.smartlife.data.local.AppDatabase
 import ua.edu.mobile.smartlife.data.local.RecordDao
 import javax.inject.Singleton
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
+private val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE health_records ADD COLUMN latitude REAL")
+        db.execSQL("ALTER TABLE health_records ADD COLUMN longitude REAL")
+    }
+}
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -24,7 +32,8 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "smart_life.db"
-        ).build()
+        ).addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     @Provides

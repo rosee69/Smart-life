@@ -81,4 +81,8 @@ dependencies {
     // OkHttp
     implementation(libs.okhttp)
     implementation(libs.okhttpLoggingInterceptor)
+    // Геолокація та карти
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.osmdroid.android)
 }

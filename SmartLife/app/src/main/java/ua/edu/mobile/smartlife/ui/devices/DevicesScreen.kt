@@ -1,0 +1,86 @@
+package ua.edu.mobile.smartlife.ui.devices
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun DevicesScreen(
+    onOpenBle: () -> Unit,
+    onOpenLocation: () -> Unit
+) {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Пристрої",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Card(
+            onClick = onOpenBle,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Icon(
+                    imageVector = Icons.Default.Bluetooth,
+                    contentDescription = null
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Bluetooth LE",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = "Підключення та пошук Bluetooth-пристроїв",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
+        Card(
+            onClick = onOpenLocation,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Геолокація",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = "Визначення координат та відстеження місцезнаходження",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    }
+}
