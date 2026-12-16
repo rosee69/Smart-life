@@ -28,6 +28,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import ua.edu.mobile.smartlife.data.model.HealthRecord
 import ua.edu.mobile.smartlife.data.model.RecordType
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import ua.edu.mobile.smartlife.data.location.GeocoderHelper
 
 private val BackgroundColor = Color(0xFFFFF7FC)
 private val CardColor = Color(0xFFF3EFF7)
@@ -40,6 +46,21 @@ fun RecordDetailsScreen(
     record: HealthRecord,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    var placeName by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(record.latitude, record.longitude) {
+        val latitude = record.latitude
+        val longitude = record.longitude
+
+        if (latitude != null && longitude != null) {
+            placeName = GeocoderHelper(context).getPlaceName(
+                latitude,
+                longitude
+            )
+        }
+    }
+
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -106,6 +127,24 @@ fun RecordDetailsScreen(
                         text = "Примітка: ${record.note}",
                         color = TextColor
                     )
+                    if (record.latitude != null && record.longitude != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = "Місце: ${placeName ?: "Визначення..."}",
+                            color = TextColor
+                        )
+
+                        Text(
+                            text = "Координати: ${record.latitude}, ${record.longitude}",
+                            color = TextColor
+                        )
+                    } else {
+                        Text(
+                            text = "Місце не збережено",
+                            color = TextColor
+                        )
+                    }
                 }
             }
 

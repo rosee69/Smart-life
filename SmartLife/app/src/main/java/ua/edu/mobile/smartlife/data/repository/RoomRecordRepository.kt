@@ -55,7 +55,9 @@ class RoomRecordRepository @Inject constructor(
         type = RecordType.valueOf(type),
         value = value,
         note = note,
-        dateTime = dateTime
+        dateTime = dateTime,
+        latitude = latitude,
+        longitude = longitude
     )
 
     private fun HealthRecord.toEntity() = RecordEntity(
@@ -63,6 +65,8 @@ class RoomRecordRepository @Inject constructor(
         type = type.name,
         value = value,
         note = note,
-        dateTime = dateTime
+        dateTime = dateTime,
+        latitude = latitude,
+        longitude = longitude
     )
 }

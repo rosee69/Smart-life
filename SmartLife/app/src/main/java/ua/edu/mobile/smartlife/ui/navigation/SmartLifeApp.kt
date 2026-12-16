@@ -36,6 +36,15 @@ import ua.edu.mobile.smartlife.ui.profile.SettingsViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.LaunchedEffect
 import ua.edu.mobile.smartlife.ui.home.HomeViewModel
+import ua.edu.mobile.smartlife.ui.ble.BleScreen
+import ua.edu.mobile.smartlife.data.model.RecordType
+import ua.edu.mobile.smartlife.ui.navigation.SensorsRoute
+import ua.edu.mobile.smartlife.ui.location.LocationScreen
+import ua.edu.mobile.smartlife.ui.location.MapScreen
+import ua.edu.mobile.smartlife.ui.devices.DevicesScreen
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Map
+import ua.edu.mobile.smartlife.ui.sensors.SensorsScreen
 
 @Composable
 fun SmartLifeApp() {
@@ -68,6 +77,8 @@ fun SmartLifeApp() {
 
     val homeRoute = HomeRoute::class.qualifiedName
     val recordsRoute = RecordsRoute::class.qualifiedName
+    val deviceRoute = DeviceRoute::class.qualifiedName
+    val mapRoute = MapRoute::class.qualifiedName
     val profileRoute = ProfileRoute::class.qualifiedName
     val statisticsRoute = StatisticsRoute::class.qualifiedName
 
@@ -75,11 +86,14 @@ fun SmartLifeApp() {
         currentRoute == homeRoute ||
                 currentRoute == recordsRoute ||
                 currentRoute == profileRoute ||
-                currentRoute == statisticsRoute
+                currentRoute == statisticsRoute ||
+                currentRoute == deviceRoute ||
+                currentRoute == mapRoute
 
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
+
                 NavigationBar {
 
                     NavigationBarItem(
@@ -94,12 +108,9 @@ fun SmartLifeApp() {
                             }
                         },
                         icon = {
-                            Icon(
-                                imageVector = Icons.Default.Home,
-                                contentDescription = "Головна"
-                            )
+                            Icon(Icons.Default.Home, contentDescription = "Головна")
                         },
-                        label = { Text("Головна") }
+                        label = { Text("Головна", maxLines = 1) }
                     )
 
                     NavigationBarItem(
@@ -110,12 +121,9 @@ fun SmartLifeApp() {
                             }
                         },
                         icon = {
-                            Icon(
-                                imageVector = Icons.Default.List,
-                                contentDescription = "Журнал"
-                            )
+                            Icon(Icons.Default.List, contentDescription = "Журнал")
                         },
-                        label = { Text("Журнал") }
+                        label = { Text("Журнал", maxLines = 1) }
                     )
 
                     NavigationBarItem(
@@ -126,12 +134,35 @@ fun SmartLifeApp() {
                             }
                         },
                         icon = {
-                            Icon(
-                                imageVector = Icons.Default.BarChart,
-                                contentDescription = "Статистика"
-                            )
+                            Icon(Icons.Default.BarChart, contentDescription = "Статистика")
                         },
-                        label = { Text("Статистика") }
+                        label = { Text("Стат.", maxLines = 1) }
+                    )
+
+                    NavigationBarItem(
+                        selected = currentRoute == deviceRoute,
+                        onClick = {
+                            navController.navigate(DeviceRoute) {
+                                launchSingleTop = true
+                            }
+                        },
+                        icon = {
+                            Icon(Icons.Default.Devices, contentDescription = "Пристрої")
+                        },
+                        label = { Text("Пристрої", maxLines = 1) }
+                    )
+
+                    NavigationBarItem(
+                        selected = currentRoute == mapRoute,
+                        onClick = {
+                            navController.navigate(MapRoute) {
+                                launchSingleTop = true
+                            }
+                        },
+                        icon = {
+                            Icon(Icons.Default.Map, contentDescription = "Карта")
+                        },
+                        label = { Text("Карта", maxLines = 1) }
                     )
 
                     NavigationBarItem(
@@ -142,14 +173,12 @@ fun SmartLifeApp() {
                             }
                         },
                         icon = {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Профіль"
-                            )
+                            Icon(Icons.Default.Person, contentDescription = "Профіль")
                         },
-                        label = { Text("Профіль") }
+                        label = { Text("Профіль", maxLines = 1) }
                     )
                 }
+
             }
         }
     ) { innerPadding ->
@@ -201,6 +230,8 @@ fun SmartLifeApp() {
                     }
                 )
             }
+
+
 
             composable<RecordsRoute> {
                 val exportedFileUri by recordsViewModel.exportedFileUri.collectAsStateWithLifecycle()
@@ -265,6 +296,8 @@ fun SmartLifeApp() {
                     onUserNameChange = { settingsViewModel.updateUserName(it) },
                     onThemeChange = { settingsViewModel.updateTheme(it) },
                     onWaterGoalChange = { settingsViewModel.updateDailyWaterGoal(it) },
+                    onPhotoSelected = { settingsViewModel.updateProfilePhoto(it) },
+                    onPhotoDeleted = { settingsViewModel.deleteProfilePhoto() },
                     onLogout = {
                         navController.navigate(LoginRoute) {
                             popUpTo(navController.graph.id) {
@@ -279,6 +312,50 @@ fun SmartLifeApp() {
             composable<StatisticsRoute> {
                 StatisticsScreen(
                     records = records
+                )
+            }
+
+            composable<DeviceRoute> {
+                DevicesScreen(
+                    onOpenBle = {
+                        navController.navigate(BleRoute)
+                    },
+                    onOpenLocation = {
+                        navController.navigate(LocationRoute)
+                    },
+                    onOpenSensors = { navController.navigate(SensorsRoute) }
+                )
+            }
+
+            composable<BleRoute> {
+                BleScreen(
+                    onSavePulse = { heartRate ->
+                        recordsViewModel.addRecord(
+                            type = RecordType.PULSE,
+                            value = heartRate.toDouble(),
+                            note = "Виміряно через Bluetooth LE"
+                        )
+                    }
+                )
+            }
+
+            composable<LocationRoute> {
+                LocationScreen()
+            }
+
+            composable<MapRoute> {
+                MapScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable<SensorsRoute> {
+                SensorsScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    }
                 )
             }
         }

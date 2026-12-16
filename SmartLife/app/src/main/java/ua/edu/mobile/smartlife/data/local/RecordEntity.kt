@@ -10,5 +10,7 @@ data class RecordEntity(
     val type: String,
     val value: Double,
     val note: String,
-    val dateTime: String
+    val dateTime: String,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

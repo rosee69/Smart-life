@@ -9,11 +9,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ua.edu.mobile.smartlife.data.preferences.SettingsRepository
 import ua.edu.mobile.smartlife.data.preferences.UserSettings
+import ua.edu.mobile.smartlife.data.storage.ProfilePhotoStorage
 import javax.inject.Inject
+import android.net.Uri
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val profilePhotoStorage: ProfilePhotoStorage
 ) : ViewModel() {
 
     val userSettings: StateFlow<UserSettings> =
@@ -38,6 +41,38 @@ class SettingsViewModel @Inject constructor(
     fun updateDailyWaterGoal(goal: Int) {
         viewModelScope.launch {
             settingsRepository.updateDailyWaterGoal(goal)
+        }
+    }
+
+    fun updateProfilePhoto(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val oldPhotoPath = userSettings.value.photoPath
+
+                val newPhotoPath = profilePhotoStorage.savePhoto(uri)
+
+                settingsRepository.updatePhotoPath(newPhotoPath)
+
+                if (oldPhotoPath != newPhotoPath) {
+                    profilePhotoStorage.deletePhoto(oldPhotoPath)
+                }
+            } catch (exception: Exception) {
+                exception.printStackTrace()
+            }
+        }
+    }
+
+    fun deleteProfilePhoto() {
+        viewModelScope.launch {
+            try {
+                val oldPhotoPath = userSettings.value.photoPath
+
+                settingsRepository.clearPhotoPath()
+
+                profilePhotoStorage.deletePhoto(oldPhotoPath)
+            } catch (exception: Exception) {
+                exception.printStackTrace()
+            }
         }
     }
 }
