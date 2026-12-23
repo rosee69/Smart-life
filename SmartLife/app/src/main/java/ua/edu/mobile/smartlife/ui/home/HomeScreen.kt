@@ -23,6 +23,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.LocalContext
+import ua.edu.mobile.smartlife.notifications.NotificationHelper
 
 private val AccentColor = Color(0xFFF600BE)
 
@@ -39,6 +41,9 @@ fun HomeScreen(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+
     val today = remember {
         SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
     }
@@ -86,6 +91,14 @@ fun HomeScreen(
                             menuExpanded = false
                         }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("Перевірити нагадування") },
+                            onClick = {
+                                menuExpanded = false
+                                NotificationHelper.showReminderNotification(context)
+                            }
+                        )
+
                         DropdownMenuItem(
                             text = { Text("Про застосунок") },
                             onClick = {
