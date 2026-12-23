@@ -38,6 +38,7 @@ private val AccentColor = androidx.compose.ui.graphics.Color(0xFFF600BE)
 @Composable
 fun ProfileScreen(
     userSettings: UserSettings,
+    profileState: ProfileUiState,
     onUserNameChange: (String) -> Unit,
     onThemeChange: (String) -> Unit,
     onWaterGoalChange: (Int) -> Unit,
@@ -48,6 +49,12 @@ fun ProfileScreen(
     val context = LocalContext.current
 
     var userName by remember { mutableStateOf(userSettings.userName) }
+    var savedUserName by remember {
+        mutableStateOf(userSettings.userName)
+    }
+    var isEditingName by remember {
+        mutableStateOf(false)
+    }
     var waterGoal by remember {
         mutableFloatStateOf(userSettings.dailyWaterGoal.toFloat())
     }
@@ -60,6 +67,7 @@ fun ProfileScreen(
         userName = userSettings.userName
         waterGoal = userSettings.dailyWaterGoal.toFloat()
         selectedTheme = userSettings.theme
+        savedUserName = userSettings.userName
     }
 
     val takePictureLauncher = rememberLauncherForActivityResult(
@@ -220,23 +228,103 @@ fun ProfileScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    OutlinedTextField(
-                        value = userName,
-                        onValueChange = { userName = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Ваше ім'я") },
-                        singleLine = true
-                    )
+                    when {
+                        profileState.isLoading -> {
+                            CircularProgressIndicator()
+                        }
 
-                    Button(
-                        onClick = { onUserNameChange(userName) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(25.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AccentColor
+                        profileState.user != null -> {
+                            val user = profileState.user
+
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "${user.firstName} ${user.lastName}",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Text(
+                                    text = user.email,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+
+                                HorizontalDivider()
+
+                                Text(
+                                    text = "Дані акаунта",
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Text("ID: ${user.id}")
+                                Text("Username: @${user.username}")
+
+                                user.gender?.let {
+                                    Text("Стать: $it")
+                                }
+                            }
+                        }
+
+                        else -> {
+                            Text(
+                                text = profileState.errorMessage ?: "Дані користувача недоступні.",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+
+                    if (isEditingName) {
+                        OutlinedTextField(
+                            value = userName,
+                            onValueChange = { userName = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Ваше ім'я") },
+                            singleLine = true
                         )
-                    ) {
-                        Text("Зберегти ім'я")
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    userName = savedUserName
+                                    isEditingName = false
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Скасувати")
+                            }
+
+                            Button(
+                                onClick = {
+                                    val newName = userName.trim()
+                                    if (newName.isNotBlank()) {
+                                        onUserNameChange(newName)
+                                        savedUserName = newName
+                                        userName = newName
+                                        isEditingName = false
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AccentColor
+                                )
+                            ) {
+                                Text("Зберегти")
+                            }
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = {
+                                isEditingName = true
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Змінити ім'я")
+                        }
                     }
                 }
             }
