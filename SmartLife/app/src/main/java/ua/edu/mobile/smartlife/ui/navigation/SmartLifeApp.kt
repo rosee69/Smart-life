@@ -109,11 +109,10 @@ fun SmartLifeApp() {
                         selected = currentRoute == homeRoute,
                         onClick = {
                             navController.navigate(HomeRoute) {
-                                popUpTo(navController.graph.startDestinationId) {
-                                    saveState = true
+                                popUpTo<HomeRoute> {
+                                    inclusive = false
                                 }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         icon = {
@@ -389,7 +388,7 @@ fun SmartLifeApp() {
 
                 composable<StatisticsRoute> {
                     StatisticsScreen(
-                        records = records
+                        records = allRecords
                     )
                 }
 
