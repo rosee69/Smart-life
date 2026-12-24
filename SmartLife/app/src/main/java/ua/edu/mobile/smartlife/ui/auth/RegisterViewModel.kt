@@ -24,6 +24,21 @@ class RegisterViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
+    fun validate(
+        username: String,
+        password: String,
+        email: String,
+        firstName: String,
+        lastName: String
+    ): String? {
+        return RegisterValidator.validate(
+            username = username,
+            password = password,
+            email = email,
+            firstName = firstName,
+            lastName = lastName
+        )
+    }
     fun register(
         username: String,
         password: String,
@@ -32,27 +47,22 @@ class RegisterViewModel @Inject constructor(
         lastName: String
     ) {
         viewModelScope.launch {
+            val validationError = validate(
+                username = username,
+                password = password,
+                email = email,
+                firstName = firstName,
+                lastName = lastName
+            )
+
+            if (validationError != null) {
+                _uiState.value = RegisterUiState(
+                    errorMessage = validationError
+                )
+                return@launch
+            }
+
             _uiState.value = RegisterUiState(isLoading = true)
-
-            if (
-                username.isBlank() ||
-                password.isBlank() ||
-                email.isBlank() ||
-                firstName.isBlank() ||
-                lastName.isBlank()
-            ) {
-                _uiState.value = RegisterUiState(
-                    errorMessage = "Заповніть усі поля!"
-                )
-                return@launch
-            }
-
-            if (!email.contains("@")) {
-                _uiState.value = RegisterUiState(
-                    errorMessage = "Введіть коректну електронну адресу."
-                )
-                return@launch
-            }
 
             try {
                 authRepository.register(
@@ -66,7 +76,8 @@ class RegisterViewModel @Inject constructor(
                 _uiState.value = RegisterUiState(isRegistered = true)
             } catch (e: Exception) {
                 _uiState.value = RegisterUiState(
-                    errorMessage = e.message ?: "Не вдалося зареєструвати користувача."
+                    errorMessage = e.message
+                        ?: "Не вдалося зареєструвати користувача."
                 )
             }
         }

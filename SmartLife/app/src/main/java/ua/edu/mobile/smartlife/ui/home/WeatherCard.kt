@@ -141,7 +141,8 @@ private fun ForecastItem(day: DailyForecast) {
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Text(
-            text = day.date.takeLast(5).reversed()
+            text = day.date
+                .substringAfter("-")
                 .replace("-", ".")
         )
 
